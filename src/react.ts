@@ -1,7 +1,7 @@
 import { Fragment, createElement } from 'react'
 import type { ComponentPropsWithoutRef, ComponentType, JSX, ReactElement, ReactNode } from 'react'
 import { parseMarkdown } from './parser.js'
-import { footnoteReferenceId } from './utils.js'
+import { footnoteReferenceId, pairInlineHtml } from './utils.js'
 import type { BlockNode, ComponentNode, FootnoteItemNode, InlineComponentNode, InlineNode, MarkdownInput, RenderOptions, TableCellNode } from './types.js'
 
 type IntrinsicElementName = keyof JSX.IntrinsicElements
@@ -148,7 +148,7 @@ function renderBlocks(nodes: BlockNode[], options: MarkdownReactOptions, key?: s
 }
 
 function renderInlines(nodes: InlineNode[], options: MarkdownReactOptions): ReactNode[] {
-  return nodes.map((node, index) => renderInlineReact(node, options, `i:${index}`))
+  return pairInlineHtml(nodes, options.allowHtml).map((node, index) => renderInlineReact(node, options, `i:${index}`))
 }
 
 function renderCodeBlockReact(node: Extract<BlockNode, { type: 'code' }>, options: MarkdownReactOptions, key?: string): ReactElement {

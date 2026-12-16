@@ -1,7 +1,7 @@
 import { Fragment, createElement } from 'octane'
 import type { ComponentBody, ElementDescriptor, OctaneNode } from 'octane'
 import { parseMarkdown } from './parser.js'
-import { footnoteReferenceId } from './utils.js'
+import { footnoteReferenceId, pairInlineHtml } from './utils.js'
 import type { BlockNode, ComponentNode, FootnoteItemNode, InlineComponentNode, InlineNode, MarkdownInput, RenderOptions, TableCellNode } from './types.js'
 
 type ComponentMap = Partial<Record<string, string | ComponentBody<any>>>
@@ -140,7 +140,7 @@ function renderBlocks(nodes: BlockNode[], options: MarkdownOctaneOptions, key?: 
 }
 
 function renderInlines(nodes: InlineNode[], options: MarkdownOctaneOptions): OctaneNode[] {
-  return nodes.map((node, index) => renderInlineOctane(node, options, `i:${index}`))
+  return pairInlineHtml(nodes, options.allowHtml).map((node, index) => renderInlineOctane(node, options, `i:${index}`))
 }
 
 function renderCodeBlockOctane(node: Extract<BlockNode, { type: 'code' }>, options: MarkdownOctaneOptions, key?: string): ElementDescriptor {

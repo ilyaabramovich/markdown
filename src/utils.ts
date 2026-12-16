@@ -99,3 +99,31 @@ export function splitLines(value: string): string[] {
   if (lines.at(-1) === '') lines.pop()
   return lines
 }
+
+function htmlTag(node: InlineNode) {
+  const match = node.type === 'inlineHtml' && /^<(\/?)([a-z][\w:-]*)(\s[^>]*)?(?<!\/)>$/i.exec(node.value)
+  return match ? { closing: !!match[1], name: match[2]!.toLowerCase(), plain: !match[3] } : null
+}
+
+export function pairInlineHtml(nodes: InlineNode[], allowHtml?: boolean): InlineNode[] {
+  if (!allowHtml) return nodes
+  const result: InlineNode[] = []
+  for (let index = 0; index < nodes.length; index++) {
+    const open = htmlTag(nodes[index]!)
+    let close = -1
+    if (open?.plain && !open.closing) {
+      for (let next = index + 1, depth = 0; close < 0 && next < nodes.length; next++) {
+        const tag = htmlTag(nodes[next]!)
+        if (tag?.name !== open.name) continue
+        if (!tag.closing) depth++
+        else if (depth-- === 0) close = next
+      }
+    }
+    if (close < 0) result.push(nodes[index]!)
+    else {
+      result.push({ type: 'inlineComponent', name: open!.name, tagName: open!.name, attributes: {}, children: nodes.slice(index + 1, close) })
+      index = close
+    }
+  }
+  return result
+}

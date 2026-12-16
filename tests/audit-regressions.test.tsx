@@ -183,4 +183,13 @@ describe('audit regressions', () => {
     const unknown = { ...node, children: parseMarkdown('# Other\nIgnored').children }
     expect(transformBundlerTabs(unknown)).toBe(unknown)
   })
+
+  it.each([
+    ['x<sup>1</sup>', '<p>x<sup>1</sup></p>'],
+    ['x<sup><sup>2</sup></sup>', '<p>x<sup><sup>2</sup></sup></p>'],
+    ['Press <kbd>**Ctrl**</kbd>+<kbd>C</kbd>', '<p>Press <kbd><strong>Ctrl</strong></kbd>+<kbd>C</kbd></p>'],
+    ['| a |\n| - |\n| b<sup>1</sup> |', '<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b<sup>1</sup></td></tr></tbody></table>'],
+  ])('pairs inline HTML tags identically across renderers: %j', (source, expected) => {
+    expect(equivalent(source, { allowHtml: true })).toBe(expected)
+  })
 })
